@@ -1,12 +1,13 @@
 from django.shortcuts import render
-from .serializers import ProductSerializer
+from .serializers import CollectionSerializer
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from .models import Product
+from .models import Product,Collection
+from rest_framework import status
 
 @api_view(['POST'])
 def create_product(request):
-    serializer=ProductSerializer(data=request.data)
+    serializer=CollectionSerializer(data=request.data)
 
     if serializer.is_valid():
         serializer.save()
@@ -17,14 +18,14 @@ def create_product(request):
 def get_products(request):
     products=Product.objects.all()
 
-    serializer=ProductSerializer(products,many=True)
+    serializer=CollectionSerializer(products,many=True)
     return Response(serializer.data)
 
 @api_view(['PUT'])
 def update_product(request, id):
     products=Product.objects.get(id=id)
     
-    serializer=ProductSerializer(products,data=request.data)
+    serializer=CollectionSerializer(products,data=request.data)
 
     if serializer.is_valid():
         serializer.save()
@@ -34,7 +35,7 @@ def update_product(request, id):
 @api_view(['PATCH'])
 def partial_update(request, id):
     products=Product.objects.get(id=id)
-    serializer=ProductSerializer(products,data=request.data,partial=True)
+    serializer=CollectionSerializer(products,data=request.data,partial=True)
 
     if serializer.is_valid():
         serializer.save()
@@ -48,4 +49,23 @@ def delete_product(request, id):
     products=Product.objects.get(id=id)
     products.delete()
     return Response({"message":"Deleted Successfully"})
+
+@api_view(["POST","GET"])
+def list_collection(request):
+    if request.method=='GET':
+        products=Collection.objects.all()
+        serializer=CollectionSerializer(products,many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    elif request.method=='POST':
+        serializer=CollectionSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+       
+    return Response(status=status.HTTP_405_METHOD_NOT_ALLOWED)
+
+
+    
     

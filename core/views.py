@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from .serializers import CollectionSerializer
+from .serializers import CollectionSerializer,WriteProductSerializer,ReadProductSerializer
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import Product,Collection
@@ -7,7 +7,7 @@ from rest_framework import status
 
 @api_view(['POST'])
 def create_product(request):
-    serializer=CollectionSerializer(data=request.data)
+    serializer=WriteProductSerializer(data=request.data)
 
     if serializer.is_valid():
         serializer.save()
@@ -18,14 +18,14 @@ def create_product(request):
 def get_products(request):
     products=Product.objects.all()
 
-    serializer=CollectionSerializer(products,many=True)
+    serializer=ReadProductSerializer(products,many=True)
     return Response(serializer.data)
 
 @api_view(['PUT'])
 def update_product(request, id):
     products=Product.objects.get(id=id)
     
-    serializer=CollectionSerializer(products,data=request.data)
+    serializer=WriteProductSerializer(products,data=request.data)
 
     if serializer.is_valid():
         serializer.save()
@@ -35,7 +35,7 @@ def update_product(request, id):
 @api_view(['PATCH'])
 def partial_update(request, id):
     products=Product.objects.get(id=id)
-    serializer=CollectionSerializer(products,data=request.data,partial=True)
+    serializer=WriteProductSerializer(products,data=request.data,partial=True)
 
     if serializer.is_valid():
         serializer.save()
@@ -46,8 +46,8 @@ def partial_update(request, id):
 @api_view(['DELETE'])
 
 def delete_product(request, id):
-    products=Product.objects.get(id=id)
-    products.delete()
+    product=Product.objects.get(id=id)
+    product.delete()
     return Response({"message":"Deleted Successfully"})
 
 @api_view(["POST","GET"])

@@ -3,9 +3,10 @@ from .models import Product, Collection
 
 
 class CollectionSerializer(serializers.ModelSerializer):
+    product_count=serializers.IntegerField(read_only=True)
     class Meta:
         model = Collection
-        fields = ["id", "title", "created_at", "updated_at"]
+        fields = ["id", "title", "created_at", "updated_at","product_count"]
 
 
 class ReadProductSerializer(serializers.ModelSerializer):

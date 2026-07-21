@@ -4,7 +4,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import Product,Collection
 from rest_framework import status
-
+from django.db.models import Count
 @api_view(['POST'])
 def create_product(request):
     serializer=WriteProductSerializer(data=request.data)
@@ -53,8 +53,8 @@ def delete_product(request, id):
 @api_view(["POST","GET"])
 def list_collection(request):
     if request.method=='GET':
-        products=Collection.objects.all()
-        serializer=CollectionSerializer(products,many=True)
+        collection=Collection.objects.annotate(product_count=Count('products'))
+        serializer=CollectionSerializer(collection,many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
     elif request.method=='POST':

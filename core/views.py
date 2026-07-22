@@ -29,11 +29,11 @@ class ProductList(APIView):
 
 
 class ProductDetail(APIView):
-
+    instance = Product.objects.get(id=id)
     def put(self, request, id):
-        products = Product.objects.get(id=id)
+        
 
-        serializer = WriteProductSerializer(products, data=request.data)
+        serializer = WriteProductSerializer(self.instance, data=request.data)
 
         if serializer.is_valid():
             serializer.save()
@@ -41,8 +41,8 @@ class ProductDetail(APIView):
         return Response(serializer.errors)
 
     def patch(self, request, id):
-        products = Product.objects.get(id=id)
-        serializer = WriteProductSerializer(products, data=request.data, partial=True)
+    
+        serializer = WriteProductSerializer(self.instance, data=request.data, partial=True)
 
         if serializer.is_valid():
             serializer.save()
@@ -50,8 +50,8 @@ class ProductDetail(APIView):
         return Response(serializer.errors)
 
     def delete(self, request, id):
-        product = Product.objects.get(id=id)
-        product.delete()
+        
+        self.instance.delete()
         return Response({"message": "Deleted Successfully"})
 
 

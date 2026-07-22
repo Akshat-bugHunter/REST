@@ -9,67 +9,65 @@ from rest_framework.response import Response
 from .models import Product, Collection
 from rest_framework import status
 from django.db.models import Count
+from rest_framework.views import APIView
 
 
-@api_view(["POST"])
-def create_product(request):
-    serializer = WriteProductSerializer(data=request.data)
+class ProductList(APIView):
+    def post(self, request):
+        serializer = WriteProductSerializer(data=request.data)
 
-    if serializer.is_valid():
-        serializer.save()
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors)
+
+    def get(self, request):
+        products = Product.objects.all()
+
+        serializer = ReadProductSerializer(products, many=True)
         return Response(serializer.data)
-    return Response(serializer.errors)
 
 
-@api_view(["GET"])
-def get_products(request):
-    products = Product.objects.all()
+class ProductDetail(APIView):
 
-    serializer = ReadProductSerializer(products, many=True)
-    return Response(serializer.data)
+    def put(self, request, id):
+        products = Product.objects.get(id=id)
 
+        serializer = WriteProductSerializer(products, data=request.data)
 
-@api_view(["PUT"])
-def update_product(request, id):
-    products = Product.objects.get(id=id)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors)
 
-    serializer = WriteProductSerializer(products, data=request.data)
+    def patch(self, request, id):
+        products = Product.objects.get(id=id)
+        serializer = WriteProductSerializer(products, data=request.data, partial=True)
 
-    if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data)
-    return Response(serializer.errors)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors)
 
-
-@api_view(["PATCH"])
-def partial_update(request, id):
-    products = Product.objects.get(id=id)
-    serializer = WriteProductSerializer(products, data=request.data, partial=True)
-
-    if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data)
-    return Response(serializer.errors)
+    def delete(self, request, id):
+        product = Product.objects.get(id=id)
+        product.delete()
+        return Response({"message": "Deleted Successfully"})
 
 
-@api_view(["DELETE"])
-def delete_product(request, id):
-    product = Product.objects.get(id=id)
-    product.delete()
-    return Response({"message": "Deleted Successfully"})
+class CollectionList(APIView):
 
+    def get(self, request):
 
-@api_view(["POST", "GET"])
-def list_collection(request):
-    if request.method == "GET":
         collection = Collection.objects.annotate(product_count=Count("products"))
         serializer = CollectionSerializer(collection, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    elif request.method == "POST":
+    def post(self, request):
+
         serializer = CollectionSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
 
-    return Response(status=status.HTTP_405_METHOD_NOT_ALLOWED)
+        return Response(status=status.HTTP_405_METHOD_NOT_ALLOWED)

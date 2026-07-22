@@ -4,54 +4,75 @@ from .serializers import (
     WriteProductSerializer,
     ReadProductSerializer,
 )
+from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import Product, Collection
 from rest_framework import status
 from django.db.models import Count
 from rest_framework.views import APIView
+from rest_framework.generics import GenericAPIView
+from rest_framework.mixins import ListModelMixin, CreateModelMixin
 
 
-class ProductList(APIView):
+class ProductList(ListModelMixin, CreateModelMixin, GenericAPIView):
+    queryset = Product.objects.all()
+    
+    def get_serializer_class(self):
+        if self.request.method=='POST':
+            return WriteProductSerializer
+        return ReadProductSerializer
+       
+
     def post(self, request):
-        serializer = WriteProductSerializer(data=request.data)
+        return self.create(request)
+        # serializer = WriteProductSerializer(data=request.data)
 
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors)
+        # if serializer.is_valid():
+        #     serializer.save()
+        #     return Response(serializer.data)
+        # return Response(serializer.errors)
 
     def get(self, request):
-        products = Product.objects.all()
+        return self.list(request)
+        # products = Product.objects.all()
 
-        serializer = ReadProductSerializer(products, many=True)
-        return Response(serializer.data)
+        # serializer = ReadProductSerializer(products, many=True)
+        # return Response(serializer.data)
 
 
 class ProductDetail(APIView):
-    instance = Product.objects.get(id=id)
-    def put(self, request, id):
-        
 
-        serializer = WriteProductSerializer(self.instance, data=request.data)
+    def get_object(self, id):
+        return get_object_or_404(Product, id=id)
+
+    def put(self, request, id):
+
+        instance = self.get_object(id)
+
+        serializer = WriteProductSerializer(instance, data=request.data)
 
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
+
         return Response(serializer.errors)
 
     def patch(self, request, id):
-    
-        serializer = WriteProductSerializer(self.instance, data=request.data, partial=True)
+        instance = self.get_object(id)
+
+        serializer = WriteProductSerializer(instance, data=request.data, partial=True)
 
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
+
         return Response(serializer.errors)
 
     def delete(self, request, id):
-        
-        self.instance.delete()
+        instance = self.get_object(id)
+        instance.delete()
+
         return Response({"message": "Deleted Successfully"})
 
 

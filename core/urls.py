@@ -8,7 +8,7 @@ from .views import (
 
 urlpatterns = [
     path("getProducts/", ProductList.as_view()),
-    path("updateProducts/<int:id>/",ProductDetail.as_view()),
+    path("updateProducts/<int:pk>/",ProductDetail.as_view()),
    
     path("collections/", CollectionList.as_view()),
 ]

@@ -12,7 +12,7 @@ from rest_framework import status
 from django.db.models import Count
 from rest_framework.views import APIView
 from rest_framework.generics import GenericAPIView
-from rest_framework.mixins import ListModelMixin, CreateModelMixin
+from rest_framework.mixins import ListModelMixin, CreateModelMixin,RetrieveModelMixin,DestroyModelMixin,UpdateModelMixin
 
 
 class ProductList(ListModelMixin, CreateModelMixin, GenericAPIView):
@@ -41,39 +41,44 @@ class ProductList(ListModelMixin, CreateModelMixin, GenericAPIView):
         # return Response(serializer.data)
 
 
-class ProductDetail(APIView):
+class ProductDetail(GenericAPIView,DestroyModelMixin,UpdateModelMixin,RetrieveModelMixin):
+    queryset=Product.objects.all()
+    serializer_class=WriteProductSerializer
 
-    def get_object(self, id):
-        return get_object_or_404(Product, id=id)
+    # def get_object(self, id):
+    #     return get_object_or_404(Product, id=id)
 
-    def put(self, request, id):
+    def put(self, request, pk):
+        return self.update(request)
 
-        instance = self.get_object(id)
+        # instance = self.get_object(pk)
 
-        serializer = WriteProductSerializer(instance, data=request.data)
+        # serializer = WriteProductSerializer(instance, data=request.data)
 
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
+        # if serializer.is_valid():
+        #     serializer.save()
+        #     return Response(serializer.data)
 
-        return Response(serializer.errors)
+        # return Response(serializer.errors)
 
-    def patch(self, request, id):
-        instance = self.get_object(id)
+    def patch(self, request, pk):
+        return self.partial_update(request)
+        # instance = self.get_object(id)
 
-        serializer = WriteProductSerializer(instance, data=request.data, partial=True)
+        # serializer = WriteProductSerializer(instance, data=request.data, partial=True)
 
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
+        # if serializer.is_valid():
+        #     serializer.save()
+        #     return Response(serializer.data)
 
-        return Response(serializer.errors)
+        # return Response(serializer.errors)
 
-    def delete(self, request, id):
-        instance = self.get_object(id)
-        instance.delete()
+    def delete(self, request, pk):
+        return self.destroy(request)
+        # instance = self.get_object(id)
+        # instance.delete()
 
-        return Response({"message": "Deleted Successfully"})
+        # return Response({"message": "Deleted Successfully"})
 
 
 class CollectionList(APIView):
